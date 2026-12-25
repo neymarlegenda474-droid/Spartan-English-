@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spartan English</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-1: #160408;
+      --bg-2: #340812;
+      --glass: rgba(66, 12, 24, 0.56);
+      --glass-strong: rgba(88, 16, 32, 0.72);
+      --border: rgba(235, 194, 96, 0.32);
+      --gold: #e5be5c;
+      --gold-soft: rgba(229, 190, 92, 0.16);
+      --text: #fbf4f6;
+      --muted: #d9bec5;
+      --ok: #38d996;
+      --warn: #ff9aa2;
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(190, 35, 68, 0.42), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(229, 190, 92, 0.18), transparent 40%),
+        linear-gradient(165deg, var(--bg-1), var(--bg-2) 55%, #1d050b);
+      padding: 18px 14px 80px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .glass-card, .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-top: 12px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .stats-bar {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .btn-ghost {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--gold);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-section {
+      margin-top: 16px;
+    }
+
+    .q-card {
+      background: var(--glass-strong);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .q-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .opt:last-child {
+      margin-bottom: 0;
+    }
+
+    .opt input {
+      accent-color: var(--gold);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #f0cf79, #b68720);
+      color: #1c050a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .mistakes-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 154, 162, 0.35);
+      display: none;
+    }
+
+    .mistakes-box h3 {
+      color: var(--warn);
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .mistakes-box ul {
+      padding-left: 18px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .mistakes-box li {
+      margin-bottom: 10px;
+    }
+
+    .ok-text {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .gold-text {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px 20px;
+      background: linear-gradient(to top, rgba(22, 4, 8, 0.95), transparent);
+      z-index: 100;
+    }
+
+    .nav-btn {
+      flex: 1;
+      max-width: 120px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: rgba(66, 12, 24, 0.6);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .nav-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--border);
+      color: var(--gold);
+    }
+
+    /* Progress ring */
+    .ring-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 90px;
+      height: 90px;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 90px;
+      height: 90px;
+    }
+
+    .ring-wrap circle {
+      fill: none;
+      stroke-width: 8;
+    }
+
+    .ring-wrap circle:first-of-type {
+      stroke: rgba(255, 255, 255, 0.08);
+    }
+
+    .ring-wrap circle:last-of-type {
+      stroke: var(--gold);
+      stroke-linecap: round;
+      stroke-dasharray: 188.5;
+      stroke-dashoffset: 188.5;
+      transition: stroke-dashoffset 0.6s ease;
+    }
+
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .pct span {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    /* Task card */
+    .task-card {
+      margin-top: 14px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .task-card:hover,
+    .task-card:focus {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .task-card h3 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .rating-list {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .rating-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+    }
+
+    .rating-list .rank {
+      color: var(--gold);
+      font-weight: 700;
+      min-width: 28px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="glass-card">
+        <div class="hero-top">
+          <span class="badge">BORDO LIQUID GLASS</span>
+          <span id="tg-user" class="badge">Guest</span>
+        </div>
+        <h1>Spartan English</h1>
+        <p class="subtitle">
+          Mini testlarni ishla, natijalaringni <strong>localStorage</strong>da saqla va xatolaringni darhol tahlil qil.
+        </p>
+
+        <div class="stats-bar">
+          <span id="stats-text">Saqlangan natija: hali yo‘q</span>
+          <button id="reset-btn" class="btn-ghost" type="button">Tozalash</button>
+        </div>
+
+        <!-- Progress ring -->
+        <div class="ring-section">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 70 70">
+              <circle cx="35" cy="35" r="30"></circle>
+              <circle cx="35" cy="35" r="30"></circle>
+            </svg>
+            <div class="ring-label">
+              <span class="pct">0<span>%</span></span>
+            </div>
+          </div>
+          <div class="subtitle" style="text-align:center">Umumiy progress</div>
+        </div>
+
+        <div
+          class="glass task-card"
+          role="button"
+          tabindex="0"
+          onclick="openTab('results')"
+          onkeydown="if(event.key === 'Enter' || event.key === ' ') openTab('results')"
+        >
+          <h3>📊 Natijalar</h3>
+          <p class="subtitle">Oxirgi urinishlar va xatolar tahlili</p>
+        </div>
+
+        <div id="quiz-box" class="quiz-section"></div>
+        <button id="submit-btn" class="btn-primary" type="button">Testni yakunlash</button>
+
+        <div id="mistakes-box" class="mistakes-box">
+          <h3>Xatolar tahlili</h3>
+          <ul id="mistakes-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS TAB -->
+    <section id="tab-results" class="tab-panel">
+      <div class="glass-card">
+        <h1>Natijalar</h1>
+        <p class="subtitle">Oxirgi test natijasi va xatolar</p>
+        <div class="stats-bar" style="margin-top:16px">
+          <span id="results-stats">Hali natija yo‘q</span>
+        </div>
+        <div id="results-mistakes" class="mistakes-box" style="display:none; margin-top:16px">
+          <h3>Xatolar tahlili</h3>
+          <ul id="results-mistakes-list"></ul>
+        </div>
+        <div id="results-empty" class="empty-state">
+          Hali hech qanday test topshirilmagan.
+        </div>
+      </div>
+    </section>
+
+    <!-- RATING TAB -->
+    <section id="tab-rating" class="tab-panel">
+      <div class="glass-card">
+        <h1>Reyting</h1>
+        <p class="subtitle">Eng yaxshi natijalar (local)</p>
+        <ul id="rating-list" class="rating-list"></ul>
+        <div id="rating-empty" class="empty-state">
+          Hali reyting yo‘q. Testni topshiring!
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" type="button">🏠 Home</button>
+    <button class="nav-btn" data-tab="results" type="button">📊 Results</button>
+    <button class="nav-btn" data-tab="rating" type="button">🏆 Rating</button>
+  </nav>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "spartan_english_state_v1";
+      const VALID_TABS = ["home", "results", "rating"];
+
+      const QUESTIONS = [
+        {
+          id: "q1",
+          q: "Choose the correct form: 'She ___ to work every day.'",
+          options: ["go", "goes", "going"],
+          answer: "goes",
+          note: "Present Simple: he/she/it bilan fe'lga -s/-es qo‘shiladi."
+        },
+        {
+          id: "q2",
+          q: "Synonym for 'rapid':",
+          options: ["slow", "fast", "rare"],
+          answer: "fast",
+          note: "'Rapid' — tez, jadal degani."
+        },
+        {
+          id: "q3",
+          q: "Choose the correct preposition: 'I am good ___ English.'",
+          options: ["in", "at", "on"],
+          answer: "at",
+          note: "Biror sohada kuchli bo‘lishda 'good at' ishlatiladi."
+        }
+      ];
+
+      const defaultState = {
+        lastScore: null,
+        totalAttempts: 0,
+        mistakes: [],
+        bestScores: [] // [{score, date}]
+      };
+
+      // ========== SAFE openTab ==========
+      window.openTab = function (name) {
+        if (!VALID_TABS.includes(name)) {
+          console.warn("Noto‘g‘ri tab:", name);
+          return;
+        }
+
+        document.querySelectorAll(".tab-panel").forEach((el) => {
+          el.classList.toggle("active", el.id === "tab-" + name);
+        });
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === name);
+        });
+
+        if (name === "results") renderResultsTab();
+        if (name === "rating") renderRatingTab();
+      };
+
+      function initTelegram() {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (!tg) return;
+        tg.ready();
+        tg.expand();
+
+        const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        const userEl = document.getElementById("tg-user");
+
+        if (user) {
+          // Avvalo nickname (username), keyin first_name
+          if (user.username) {
+            userEl.textContent = "@" + user.username;
+          } else if (user.first_name) {
+            userEl.textContent = user.first_name;
+          } else {
+            userEl.textContent = "Guest";
+          }
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          return { ...defaultState, ...JSON.parse(raw) };
+        } catch {
+          return { ...defaultState };
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn("localStorage error:", err);
+        }
+      }
+
+      let state = loadState();
+      const selected = {};
+
+      const quizBox = document.getElementById("quiz-box");
+      const statsText = document.getElementById("stats-text");
+      const mistakesBox = document.getElementById("mistakes-box");
+      const mistakesList = document.getElementById("mistakes-list");
+      const submitBtn = document.getElementById("submit-btn");
+      const resetBtn = document.getElementById("reset-btn");
+
+      // ========== Progress ring ==========
+      function updateProgressRing(progress) {
+        progress = Math.max(0, Math.min(100, Number(progress) || 0));
+        const circumference = 2 * Math.PI * 30; // ≈ 188.5
+        const offset = circumference - (progress / 100) * circumference;
+
+        const circle = document.querySelector(".ring-wrap circle:last-of-type");
+        const label = document.querySelector(".ring-label .pct");
+
+        if (circle) circle.style.strokeDashoffset = offset;
+        if (label) label.innerHTML = Math.round(progress) + "<span>%</span>";
+      }
+
+      function calcProgress() {
+        if (state.lastScore == null) return 0;
+        return Math.round((state.lastScore / QUESTIONS.length) * 100);
+      }
+
+      function renderStats() {
+        if (!state.totalAttempts) {
+          statsText.textContent = "Saqlangan natija: hali yo‘q";
+        } else {
+          statsText.textContent =
+            `Oxirgi natija: \( {state.lastScore}/ \){QUESTIONS.length} • Urinishlar: ${state.totalAttempts}`;
+        }
+        updateProgressRing(calcProgress());
+      }
+
+      function renderMistakes(list, boxEl, listEl) {
+        if (!list || !list.length) {
+          boxEl.style.display = "none";
+          listEl.innerHTML = "";
+          return;
+        }
+        listEl.innerHTML = list
+          .map(
+            (m) => `
+              <li>
+                <div>${m.q}</div>
+                <div><span class="gold-text">Javobingiz:</span> ${m.chosen} | <span class="ok-text">To‘g‘ri:</span> ${m.answer}</div>
+                <div class="subtitle">${m.note}</div>
+              </li>
+            `
+          )
+          .join("");
+        boxEl.style.display = "block";
+      }
+
+      function renderQuiz() {
+        quizBox.innerHTML = QUESTIONS.map((item, i) => {
+          const opts = item.options
+            .map((opt) => {
+              const checked = selected[item.id] === opt ? "checked" : "";
+              return `
+                <label class="opt">
+                  <input type="radio" name="\( {item.id}" value=" \){opt}" ${checked} />
+                  <span>${opt}</span>
+                </label>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="q-card">
+              <div class="q-title">${i + 1}. ${item.q}</div>
+              ${opts}
+            </div>
+          `;
+        }).join("");
+
+        quizBox.querySelectorAll('input[type="radio"]').forEach((input) => {
+          input.addEventListener("change", (e) => {
+            selected[e.target.name] = e.target.value;
+          });
+        });
+      }
+
+      function renderResultsTab() {
+        const statsEl = document.getElementById("results-stats");
+        const emptyEl = document.getElementById("results-empty");
+        const box = document.getElementById("results-mistakes");
+        const list = document.getElementById("results-mistakes-list");
+
+        if (!state.totalAttempts) {
+          statsEl.textContent = "Hali natija yo‘q";
+          emptyEl.style.display = "block";
+          box.style.display = "none";
+          return;
+        }
+
+        emptyEl.style.display = "none";
+        statsEl.textContent = `Oxirgi: \( {state.lastScore}/ \){QUESTIONS.length} • Jami urinishlar: ${state.totalAttempts}`;
+        renderMistakes(state.mistakes, box, list);
+      }
+
+      function renderRatingTab() {
+        const listEl = document.getElementById("rating-list");
+        const emptyEl = document.getElementById("rating-empty");
+        const scores = (state.bestScores || []).slice().sort((a, b) => b.score - a.score).slice(0, 10);
+
+        if (!scores.length) {
+          listEl.innerHTML = "";
+          emptyEl.style.display = "block";
+          return;
+        }
+
+        emptyEl.style.display = "none";
+        listEl.innerHTML = scores
+          .map(
+            (s, i) => `
+            <li>
+              <span><span class="rank">#${i + 1}</span> \( {s.score}/ \){QUESTIONS.length}</span>
+              <span class="subtitle">${s.date || ""}</span>
+            </li>
+          `
+          )
+          .join("");
+      }
+
+      submitBtn.addEventListener("click", () => {
+        let score = 0;
+        const currentMistakes = [];
+
+        QUESTIONS.forEach((item) => {
+          const chosen = selected[item.id] || "Tanlanmadi";
+          if (chosen === item.answer) {
+            score += 1;
+          } else {
+            currentMistakes.push({
+              q: item.q,
+              chosen,
+              answer: item.answer,
+              note: item.note
+            });
+          }
+        });
+
+        const now = new Date().toLocaleDateString("uz-UZ");
+        const bestScores = [...(state.bestScores || []), { score, date: now }]
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 20);
+
+        state = {
+          lastScore: score,
+          totalAttempts: state.totalAttempts + 1,
+          mistakes: currentMistakes,
+          bestScores
+        };
+
+        saveState(state);
+        renderStats();
+        renderMistakes(currentMistakes, mistakesBox, mistakesList);
+
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.notificationOccurred(
+            score === QUESTIONS.length ? "success" : "warning"
+          );
+        }
+      });
+
+      resetBtn.addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = { ...defaultState };
+        Object.keys(selected).forEach((k) => delete selected[k]);
+        renderStats();
+        renderMistakes([], mistakesBox, mistakesList);
+        renderQuiz();
+        updateProgressRing(0);
+      });
+
+      // Nav tugmalariga event
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openTab(btn.dataset.tab));
+      });
+
+      // Init
+      initTelegram();
+      renderStats();
+      renderMistakes(state.mistakes, mistakesBox, mistakesList);
+      renderQuiz();
+      updateProgressRing(calcProgress());
+    })();
+  </script>
+</body>
+</html>
